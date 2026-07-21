@@ -1,0 +1,544 @@
+﻿<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>港股戰術資產配置儀表板 — 2026年7月</title>
+<script src="data.js?v=202607202215"></script>
+<style>
+:root {
+  --bg:#f8f9fa; --card:#fff; --border:#e5e7eb; --border2:#f3f4f6;
+  --t1:#111827; --t2:#6b7280; --t3:#9ca3af;
+  --g:#059669; --r:#dc2626; --a:#d97706; --b:#2563eb; --p:#7c3aed;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Microsoft JhengHei","Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--t1);line-height:1.6;min-height:100vh;font-size:15px}
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:14px 32px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.topbar h1{font-size:18px;font-weight:700;color:var(--t1);letter-spacing:0.5px}
+.topbar .regime{font-size:14px;padding:5px 14px;border-radius:6px;font-weight:700}
+.topbar .regime-on{background:#ecfdf5;color:var(--g);border:1px solid #a7f3d0}
+.topbar .meta{font-size:13px;color:var(--t2)}
+.container{max-width:1520px;margin:0 auto;padding:24px 28px 56px}
+
+.sec{background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:16px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.sec-hdr{padding:14px 20px;border-bottom:1px solid var(--border2);font-size:14px;font-weight:700;color:var(--t1);display:flex;justify-content:space-between;align-items:center;background:#fafbfc}
+.sec-hdr .sub{font-weight:400;font-size:13px;color:var(--t2)}
+.sec-body{padding:20px}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.g6{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+
+/* Macro Cards */
+.mcard{background:#fafbfc;border:1px solid var(--border);border-radius:8px;padding:16px 14px;text-align:center}
+.mcard .ml{font-size:13px;color:var(--t2);margin-bottom:8px;font-weight:500}
+.mcard .mv{font-size:26px;font-weight:800}
+.mcard .md{font-size:12px;color:var(--t2);margin-top:6px;line-height:1.5}
+.g{color:var(--g)}.r{color:var(--r)}.a{color:var(--a)}.b{color:var(--b)}
+
+/* Score Ring */
+.sr{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;border:3px solid;font-size:18px;font-weight:800;margin-bottom:6px}
+.sr-g{border-color:var(--g);color:var(--g)}
+.sr-a{border-color:var(--a);color:var(--a)}
+.sr-r{border-color:var(--r);color:var(--r)}
+
+/* Stock Table */
+.st{width:100%;border-collapse:collapse;font-size:14px}
+.st th{text-align:left;padding:8px 10px;border-bottom:2px solid var(--border);color:var(--t2);font-weight:600;font-size:12px;letter-spacing:0.3px}
+.st td{padding:8px 10px;border-bottom:1px solid var(--border2);white-space:nowrap}
+.st .code{color:var(--t3);font-family:"SF Mono","Consolas",monospace;font-size:13px}
+.st .sc{text-align:center;font-weight:700;font-size:14px}
+.sc-h{color:var(--g)}.sc-m{color:var(--a)}.sc-l{color:var(--r)}
+.st .cu{color:var(--g);font-weight:600}.st .cd{color:var(--r);font-weight:600}
+.st .bar-cell{width:85px}
+.sbar{height:5px;border-radius:3px;background:var(--border2);overflow:hidden}
+.sbar-in{height:100%;border-radius:3px}
+
+/* Factor */
+.fr{display:flex;align-items:center;padding:7px 0;gap:12px;border-bottom:1px solid var(--border2)}
+.fr:last-child{border-bottom:none}
+.fn{width:90px;font-size:14px;font-weight:500;flex-shrink:0}
+.fv{width:55px;font-size:15px;font-weight:700;text-align:right;flex-shrink:0}
+.fz{width:45px;font-size:14px;font-weight:600;text-align:center;flex-shrink:0}
+.fb{flex:1;height:16px;background:var(--border2);border-radius:4px;overflow:hidden}
+.fb-in{height:100%;border-radius:4px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:11px;font-weight:700;color:#fff;min-width:32px}
+.fs{width:55px;font-size:12px;font-weight:700;text-align:center;flex-shrink:0;border-radius:4px;padding:3px 8px}
+.tag-g{background:#ecfdf5;color:var(--g)}.tag-r{background:#fef2f2;color:var(--r)}.tag-a{background:#fffbeb;color:var(--a)}
+
+/* Tech */
+.tr{display:flex;align-items:center;padding:7px 0;gap:10px;border-bottom:1px solid var(--border2)}
+.tr:last-child{border-bottom:none}
+.tn{width:110px;font-size:14px;flex-shrink:0}
+.tv{width:55px;font-size:15px;font-weight:700;text-align:center;flex-shrink:0}
+.tb{flex:1;height:7px;background:var(--border2);border-radius:4px;overflow:hidden}
+.tb-in{height:100%;border-radius:4px}
+.td{width:170px;font-size:13px;color:var(--t2);flex-shrink:0}
+
+/* Scenario */
+.sr2{display:flex;align-items:center;padding:9px 0;gap:12px;border-bottom:1px solid var(--border2)}
+.sr2:last-child{border-bottom:none}
+.sp{width:48px;font-size:22px;font-weight:800;text-align:center;flex-shrink:0}
+.si{flex:1}
+.si .sn{font-size:14px;font-weight:600}
+.si .sg{font-size:13px;color:var(--t2)}
+.si .sd{font-size:12px;color:var(--t3);margin-top:2px}
+.sv{width:60px;font-size:15px;font-weight:700;text-align:right;flex-shrink:0}
+
+/* Risk */
+.rr{display:flex;justify-content:space-between;padding:6px 0;font-size:14px;border-bottom:1px solid var(--border2)}
+.rr:last-child{border-bottom:none}
+.rr .rl{color:var(--t2)}.rr .rv{font-weight:600}
+
+/* Levels */
+.lr{display:flex;align-items:center;padding:6px 0;gap:10px}
+.ld{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.ld-res{background:var(--r)}.ld-sup{background:var(--g)}.ld-piv{background:var(--b)}
+.ll{width:110px;font-size:14px;font-weight:500;flex-shrink:0}
+.lv{width:75px;font-size:15px;font-weight:700;text-align:right;flex-shrink:0;font-family:"SF Mono","Consolas",monospace}
+.lb{flex:1;height:5px;background:var(--border2);border-radius:3px;overflow:hidden}
+.lb-in{height:100%;border-radius:3px}
+.ls{width:40px;font-size:13px;color:var(--t3);text-align:center;flex-shrink:0}
+
+/* Summary */
+.sul{list-style:none}
+.sul li{padding:7px 0;font-size:14px;border-bottom:1px solid var(--border2);display:flex;gap:10px;line-height:1.6}
+.sul li:last-child{border-bottom:none}
+.sul li .dot{color:var(--b);flex-shrink:0;font-weight:700}
+
+/* Flow */
+.fl-card{flex:1;text-align:center;border-radius:8px;padding:14px}
+.fl-card .fl-label{font-size:13px;color:var(--t2);margin-bottom:4px}
+.fl-card .fl-val{font-size:24px;font-weight:800}
+.fl-card .fl-sub{font-size:12px;color:var(--t2);margin-top:2px}
+
+@media(max-width:1100px){.g2,.g3,.g6{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.g2,.g3,.g6{grid-template-columns:1fr}.topbar{flex-direction:column;gap:8px;align-items:flex-start}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>港股戰術資產配置儀表板 · 2026年7月</h1>
+  <div style="display:flex;align-items:center;gap:12px">
+    <button onclick="forceUpdate()" style="background:#2563eb;color:#fff;border:none;padding:6px 16px;border-radius:6px;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap">&#x21BB; 更新數據</button>
+    <span class="regime regime-on" id="regimeLabel">--</span>
+    <span class="meta">更新時間：<span id="lu">--</span> &nbsp;|&nbsp; 數據來源：BBG / Wind / HKEX / EPFR</span>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- I. 宏觀體制 + 美市關聯 -->
+<div class="g2">
+<div class="sec">
+  <div class="sec-hdr">I. 宏觀體制 <span class="sub">六因子綜合評估</span></div>
+  <div class="sec-body"><div class="g6" id="macroCards"></div></div>
+</div>
+  <div class="sec">
+    <div class="sec-hdr">美市關聯 <span class="sub">標普500 · VIX · 美債</span></div>
+    <div class="sec-body">
+      <div class="g3" id="usMarketCards"></div>
+    </div>
+  </div>
+</div>
+
+<!-- II + III -->
+<div class="g2">
+  <div class="sec">
+    <div class="sec-hdr">II. 恒指技術模型 <span class="sub">綜合評分：<span id="techComposite">--</span> / 100</span></div>
+    <div class="sec-body">
+      <div class="g3" style="margin-bottom:16px">
+        <div style="text-align:center"><div class="sr sr-g" id="techScoreRing">--</div><div style="font-size:13px;color:var(--t2);margin-top:6px">綜合評分</div></div>
+        <div style="text-align:center"><div style="font-size:28px;font-weight:800;color:var(--g)" id="trendDaily">--</div><div style="font-size:13px;color:var(--t2)">日線趨勢</div></div>
+        <div style="text-align:center"><div style="font-size:28px;font-weight:800;color:var(--g)" id="trendWeekly">--</div><div style="font-size:13px;color:var(--t2)">周線趨勢</div></div>
+      </div>
+      <div id="techIndicators"></div>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="sec-hdr">III. 資金流情報 <span class="sub">7月1日至17日</span></div>
+    <div class="sec-body">
+      <div style="display:flex;gap:14px;margin-bottom:14px">
+        <div class="fl-card" style="background:#ecfdf5">
+          <div class="fl-label">南向資金淨流入</div>
+          <div class="fl-val g">+786<span style="font-size:16px"> 億港元</span></div>
+          <div class="fl-sub">成交佔比 43%（7月16日）</div>
+        </div>
+        <div class="fl-card" style="background:#fef2f2">
+          <div class="fl-label">外資主動型基金</div>
+          <div class="fl-val r">−5.58<span style="font-size:16px"> 億美元</span></div>
+          <div class="fl-sub">EPFR 數據（6/25-7/1）</div>
+        </div>
+      </div>
+      <div style="font-size:13px;color:var(--t2);font-weight:600;margin-bottom:8px">南向資金配置拆解</div>
+      <div id="flowDecomp"></div>
+      <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--t2)" id="derivInfo"></div>
+    </div>
+  </div>
+</div>
+
+<!-- IV + V -->
+<div class="g2">
+  <div class="sec">
+    <div class="sec-hdr">IV. 因子表現 <span class="sub">恒生綜合指數 · 7月至今</span></div>
+    <div class="sec-body" id="factorRows"></div>
+  </div>
+  <div class="sec">
+    <div class="sec-hdr">V. 風險分析 <span class="sub">恒指 20日 / 60日</span></div>
+    <div class="sec-body">
+      <div class="g2" style="margin-bottom:14px">
+        <div style="text-align:center;background:#f0f9ff;border-radius:8px;padding:14px">
+          <div style="font-size:13px;color:var(--t2)">20日波動率（年化）</div>
+          <div style="font-size:22px;font-weight:700" id="vol20d">--</div>
+        </div>
+        <div style="text-align:center;background:#fef2f2;border-radius:8px;padding:14px">
+          <div style="font-size:13px;color:var(--t2)">95% 信心 5日 VaR</div>
+          <div style="font-size:22px;font-weight:700;color:var(--r)" id="var5d">--</div>
+        </div>
+      </div>
+      <div style="font-size:13px;color:var(--t2);font-weight:600;margin-bottom:8px">壓力測試情境</div>
+      <div id="stressTests"></div>
+      <div style="font-size:13px;color:var(--t2);font-weight:600;margin:14px 0 8px">相關性矩陣（30日滾動）</div>
+      <div id="corrMatrix"></div>
+    </div>
+  </div>
+</div>
+
+<!-- VI. 個股綜合評分 -->
+<div class="sec">
+  <div class="sec-hdr">VI. 個股綜合評分 <span class="sub">技術 35% + 因子 25% + 資金流 25% + 宏觀契合 15%</span></div>
+  <div class="sec-body" style="overflow-x:auto"><table class="st" id="stkTable"></table></div>
+</div>
+
+<!-- VII + VIII -->
+<div class="g2">
+  <div class="sec">
+    <div class="sec-hdr">VII. 情境引擎 <span class="sub">蒙特卡羅模擬 10,000 次 · 7月底</span></div>
+    <div class="sec-body" id="scenarioRows"></div>
+  </div>
+  <div class="sec">
+    <div class="sec-hdr">VIII. 關鍵價位區間 <span class="sub">支持 / 阻力</span></div>
+    <div class="sec-body" id="levelZones"></div>
+  </div>
+</div>
+
+<!-- IX. 戰術摘要 -->
+<!-- X. 即日資金流情報 -->
+<div class="sec">
+  <div class="sec-hdr">即日資金流情報 <span class="sub">大戶動向 · 期權變化 · 沽空比率</span></div>
+  <div class="sec-body">
+    <div class="g2">
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:10px;color:var(--t1)">南向資金（當日估算）</div>
+        <div id="intradayFlow"></div>
+      </div>
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:10px;color:var(--t1)">期權 PCR 走勢（5日）</div>
+        <div id="pcrTrend"></div>
+      </div>
+    </div>
+    <div class="g2" style="margin-top:14px">
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:10px;color:var(--t1)">大戶動向指標</div>
+        <div id="whaleFlow"></div>
+      </div>
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:10px;color:var(--t1)">衍生品持倉變化</div>
+        <div id="derivFlow"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- IX. 戰術摘要 -->
+<div class="sec">
+  <div class="sec-hdr">IX. 戰術觀點摘要 <span class="sub">確信度：中等（68/100）· 展望：7月底</span></div>
+  <div class="sec-body"><ul class="sul" id="summaryList"></ul></div>
+</div>
+
+</div>
+
+<script>
+function forceUpdate(){
+  var btn=document.querySelector('button');
+  var orig=btn.textContent;
+  btn.textContent='⏳ 拉取數據中...';
+  btn.disabled=true; btn.style.opacity='0.7';
+
+  fetch('/api/update',{method:'POST'})
+    .then(function(r){
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      return r.json();
+    })
+    .then(function(d){
+      if(!d.ok) throw new Error(d.error||'未知錯誤');
+      applyLiveData(d);
+      btn.textContent='✅ 已更新 '+d.updatedAt;
+      btn.style.background='#059669';
+      btn.disabled=false; btn.style.opacity='1';
+    })
+    .catch(function(e){
+      // 後端未啟動時，直接 hard-reload 讀最新 data.js
+      if(e.message.indexOf('Failed to fetch')>=0||e.message.indexOf('NetworkError')>=0){
+        location.reload(true);
+      } else {
+        btn.textContent='⚠ '+e.message;
+        btn.style.background='#dc2626';
+        btn.disabled=false; btn.style.opacity='1';
+        setTimeout(function(){btn.textContent=orig;btn.style.background='#2563eb';},4000);
+      }
+    });
+}
+
+function applyLiveData(d){
+  // 更新時間
+  document.getElementById('lu').textContent=d.updatedAt;
+  // 恒指技術
+  if(d.hsi){
+    var h=d.hsi;
+    document.getElementById('techComposite').textContent=D_.tech.hsi.composite.score;
+    document.getElementById('techScoreRing').textContent=D_.tech.hsi.composite.score;
+    document.getElementById('trendDaily').textContent=h.rsi14;
+    document.getElementById('trendWeekly').textContent=h.ma20;
+  }
+  // 個股表格
+  if(d.stocks && d.stocks.length){
+    d.stocks.forEach(function(s){
+      var rows=document.querySelectorAll('#stkTable tbody tr');
+      rows.forEach(function(row){
+        var code=row.cells[0].textContent.trim();
+        if(code===s.code){
+          row.cells[2].textContent=s.px.toFixed(2);
+          var chg=s.chgMTD;
+          row.cells[3].textContent=(chg>=0?'+':'')+chg.toFixed(1)+'%';
+          row.cells[3].className=chg>=0?'cu':'cd';
+        }
+      });
+    });
+  }
+  // 美市
+  if(d.spx) document.getElementById('usMarketCards').querySelectorAll('.mv')[0].firstChild.textContent=d.spx.price.toLocaleString();
+  if(d.vix) document.getElementById('usMarketCards').querySelectorAll('.mv')[1].firstChild.textContent=d.vix.price.toFixed(2);
+  if(d.tnx) document.getElementById('usMarketCards').querySelectorAll('.mv')[2].firstChild.textContent=d.tnx.price.toFixed(3)+'%';
+}
+var D_ = D;
+document.getElementById("lu").textContent = D_.meta.lastUpdated;
+document.getElementById("regimeLabel").textContent = D_.macro.regime.label + " " + D_.macro.regime.score + "/100";
+
+// ===== I. Macro =====
+(function(){
+  var h='';
+  D_.macro.components.forEach(function(c){
+    var cls = c.signal==="positive"?"g":c.signal==="negative"?"r":"a";
+    var rc = c.signal==="positive"?"sr-g":c.signal==="negative"?"sr-r":"sr-a";
+    h += '<div class="mcard"><div class="sr '+rc+'">'+c.score+'</div><div class="ml">'+c.label+'</div><div class="md">'+c.detail+'</div></div>';
+  });
+  document.getElementById("macroCards").innerHTML = h;
+})();
+
+// ===== II. Technical =====
+(function(){
+  var t = D_.tech.hsi;
+  document.getElementById("techComposite").textContent = t.composite.score;
+  document.getElementById("techScoreRing").textContent = t.composite.score;
+  document.getElementById("trendDaily").textContent = t.trend.daily.signal;
+  document.getElementById("trendWeekly").textContent = t.trend.weekly.signal;
+  var items = [
+    { n:"RSI（14日）",     v:t.indicators.rsi14.value, max:100, s:t.indicators.rsi14.signal, note:t.indicators.rsi14.note },
+    { n:"MACD",            v:Math.round(t.indicators.macd.value), max:300, s:t.indicators.macd.signal, note:t.indicators.macd.note },
+    { n:"ADX",             v:t.indicators.adx.value, max:60, s:t.indicators.adx.signal, note:t.indicators.adx.note },
+    { n:"Stochastic %K",   v:t.indicators.stochastic.k, max:100, s:t.indicators.stochastic.signal, note:t.indicators.stochastic.k+" / "+t.indicators.stochastic.d },
+    { n:"MFI",             v:t.indicators.mfi.value, max:100, s:t.indicators.mfi.signal, note:"資金流量指標" },
+    { n:"布林帶頻寬",      v:Math.round(t.bollinger.bandwidth*10), max:100, s:t.bollinger.signal, note:t.bollinger.note },
+    { n:"相對成交量",      v:Math.round(t.volume.relativeVol*100), max:200, s:t.volume.signal, note:t.volume.note },
+    { n:"市場寬度",        v:t.breadth.pctAboveMA50, max:100, s:t.breadth.signal, note:t.breadth.note }
+  ];
+  var h='';
+  items.forEach(function(i){
+    var pct = Math.min(100, Math.round(i.v/i.max*100));
+    var cls = i.s>=65?"g":i.s>=50?"a":"r";
+    var bc = i.s>=65?'var(--g)':i.s>=50?'var(--a)':'var(--r)';
+    h += '<div class="tr"><div class="tn">'+i.n+'</div><div class="tv '+cls+'">'+i.v+'</div><div class="tb"><div class="tb-in" style="width:'+pct+'%;background:'+bc+'"></div></div><div class="td">'+i.note+'</div></div>';
+  });
+  document.getElementById("techIndicators").innerHTML = h;
+})();
+
+// ===== III. Flow =====
+(function(){
+  var sb = D_.flow.southbound;
+  var h = '';
+  sb.byInstrument.forEach(function(b){
+    h += '<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:14px"><span>'+b.type+'</span><span style="font-weight:600">'+b.pct+'%</span></div>';
+    h += '<div style="height:4px;background:var(--border2);border-radius:2px;margin-bottom:6px"><div style="height:100%;width:'+b.pct+'%;background:var(--b);border-radius:2px"></div></div>';
+  });
+  document.getElementById("flowDecomp").innerHTML = h;
+  var d = D_.flow.derivatives;
+  document.getElementById("derivInfo").innerHTML =
+    '<span>恒指期貨 OI：'+d.hsiFutures.oi+'（'+d.hsiFutures.oiChange+'）</span>'+
+    '<span>|</span><span>期權 P/C：'+d.hsiOptions.pcr+'</span>'+
+    '<span>|</span><span>科技期貨 OI：'+d.hstechFuture.oi+'（'+d.hstechFuture.oiChange+'）</span>';
+})();
+
+// ===== US Market =====
+(function(){
+  var us = D_.usMarket;
+  var spxChg = us.spx.chgMTD >= 0 ? "g" : "r";
+  var spxSign = us.spx.chgMTD >= 0 ? "+" : "";
+  var h = '';
+  h += '<div class="mcard"><div style="font-size:13px;color:var(--t2);margin-bottom:4px">標普 500</div><div class="mv" style="font-size:24px">' + us.spx.level.toLocaleString() + '</div><div class="md"><span class="' + spxChg + '">' + spxSign + us.spx.chgMTD.toFixed(1) + '% MTD</span> · ' + us.spx.note + '</div></div>';
+  h += '<div class="mcard"><div style="font-size:13px;color:var(--t2);margin-bottom:4px">VIX 恐慌指數</div><div class="mv ' + (us.vix.level > 20 ? 'r' : 'a') + '" style="font-size:24px">' + us.vix.level.toFixed(2) + '</div><div class="md">' + us.vix.note + '</div></div>';
+  h += '<div class="mcard"><div style="font-size:13px;color:var(--t2);margin-bottom:4px">美國 10Y 債息</div><div class="mv" style="font-size:24px">' + us.us10y.level.toFixed(3) + '%</div><div class="md">' + us.us10y.note + '</div></div>';
+  document.getElementById("usMarketCards").innerHTML = h;
+})();
+
+// ===== IV. Factors =====
+(function(){
+  var h='';
+  D_.factors.data.forEach(function(f){
+    var cls = f.return>=0?"g":"r";
+    var sc = f.regime==="favored"?"tag-g":f.regime==="unfavored"?"tag-r":"tag-a";
+    var st = f.regime==="favored"?"看好":f.regime==="unfavored"?"看淡":"中性";
+    var bw = Math.max(5, Math.abs(f.zScore)*30);
+    var bc = f.zScore>=0?'var(--g)':'var(--r)';
+    h += '<div class="fr"><div class="fn">'+f.name+'</div><div class="fv '+cls+'">'+(f.return>=0?'+':'')+f.return.toFixed(1)+'%</div><div class="fz '+cls+'">'+f.zScore.toFixed(1)+'σ</div><div class="fb"><div class="fb-in" style="width:'+bw+'%;background:'+bc+'">'+f.signal+'</div></div><div class="fs '+sc+'">'+st+'</div></div>';
+  });
+  document.getElementById("factorRows").innerHTML = h;
+})();
+
+// ===== V. Risk =====
+(function(){
+  var r = D_.risk.hsi;
+  document.getElementById("vol20d").textContent = r.vol20d + "%";
+  document.getElementById("var5d").textContent = r.var95_5d;
+  var st = '';
+  D_.risk.stressTests.forEach(function(t){ st += '<div class="rr"><span class="rl">'+t.scenario+'</span><span class="rv r">'+t.hsiImpact+'%</span></div>'; });
+  document.getElementById("stressTests").innerHTML = st;
+  var cm = '';
+  var corrs = [
+    {l:"恒指 vs 標普 500",   v:D_.risk.correlation.hsi_spx},
+    {l:"恒指 vs USD/CNH",    v:D_.risk.correlation.hsi_cnh},
+    {l:"恒指 vs VIX",        v:D_.risk.correlation.hsi_vix},
+    {l:"恒指 vs 美 10Y 債息",v:D_.risk.correlation.hsi_bond}
+  ];
+  corrs.forEach(function(c){ var cls = c.v>=0?"g":"r"; cm += '<div class="rr"><span class="rl">'+c.l+'</span><span class="rv '+cls+'">'+c.v.toFixed(2)+'</span></div>'; });
+  document.getElementById("corrMatrix").innerHTML = cm;
+})();
+
+// ===== VI. Stocks =====
+(function(){
+  var h = '<thead><tr><th>代號</th><th>名稱</th><th>現價</th><th>本月變動</th><th>技術</th><th>因子</th><th>資金流</th><th>宏觀</th><th>綜合評分</th><th>板塊</th><th>權重</th></tr></thead><tbody>';
+  D_.stocks.universe.forEach(function(s){
+    var cc = s.composite>=70?"sc-h":s.composite>=50?"sc-m":"sc-l";
+    var ch = s.chgMTD>=0?"cu":"cd";
+    var bc = s.composite>=70?'var(--g)':s.composite>=50?'var(--a)':'var(--r)';
+    h += '<tr>'+
+      '<td class="code">'+s.code+'</td>'+
+      '<td style="font-weight:600">'+s.name+'</td>'+
+      '<td>'+s.px.toFixed(2)+'</td>'+
+      '<td class="'+ch+'">'+(s.chgMTD>=0?'+':'')+s.chgMTD.toFixed(1)+'%</td>'+
+      '<td class="sc '+cc+'">'+s.tech+'</td>'+
+      '<td class="sc '+cc+'">'+s.factor+'</td>'+
+      '<td class="sc '+cc+'">'+s.flow+'</td>'+
+      '<td class="sc '+cc+'">'+s.macroFit+'</td>'+
+      '<td><div style="display:flex;align-items:center;gap:8px"><span class="sc '+cc+'" style="font-size:15px">'+s.composite+'</span><div class="sbar" style="width:60px"><div class="sbar-in" style="width:'+s.composite+'%;background:'+bc+'"></div></div></div></td>'+
+      '<td style="font-size:13px;color:var(--t2)">'+s.sector+'</td>'+
+      '<td style="font-size:13px;color:var(--t2)">'+s.weight+'%</td></tr>';
+  });
+  h += '</tbody>';
+  document.getElementById("stkTable").innerHTML = h;
+})();
+
+// ===== VII. Scenarios =====
+(function(){
+  var h='';
+  D_.scenarios.base.forEach(function(s){
+    h += '<div class="sr2"><div class="sp" style="color:'+s.color+'">'+s.prob+'%</div><div class="si"><div class="sn">'+s.label+'</div><div class="sg">'+s.range+'</div><div class="sd">'+s.driver+'</div></div><div class="sv" style="color:'+s.color+'">'+s.targetReturn+'</div></div>';
+  });
+  document.getElementById("scenarioRows").innerHTML = h;
+})();
+
+// ===== VIII. Levels =====
+(function(){
+  var h='';
+  D_.levels.zones.forEach(function(z){
+    var dc = z.type==="resistance"?"ld-res":z.type==="support"?"ld-sup":"ld-piv";
+    var bc = z.type==="resistance"?"var(--r)":z.type==="support"?"var(--g)":"var(--b)";
+    h += '<div class="lr"><div class="ld '+dc+'"></div><div class="ll">'+z.label+'</div><div class="lv">'+z.level.toLocaleString()+'</div><div class="lb"><div class="lb-in" style="width:'+Math.min(100,z.strength)+'%;background:'+bc+'"></div></div><div class="ls">'+z.strength+'</div></div>';
+  });
+  document.getElementById("levelZones").innerHTML = h;
+})();
+
+// ===== X. Intraday Flow =====
+(function(){
+  var f = D_.intradayFlow;
+  if (!f) return;
+  var h = '';
+  h += '<div style="display:flex;gap:12px;margin-bottom:10px;flex-wrap:wrap">';
+  h += '<div class="fl-card" style="background:#ecfdf5"><div class="fl-label">南向淨流入（今日）</div><div class="fl-val g">' + (f.southbound.net >= 0 ? '+' : '') + f.southbound.net + '<span style="font-size:14px"> 億</span></div><div class="fl-sub">成交佔比 ' + f.southbound.turnoverPct + '%</div></div>';
+  h += '<div class="fl-card" style="background:#fef2f2"><div class="fl-label">沽空比率</div><div class="fl-val r">' + f.shortSelling.ratio + '<span style="font-size:14px">%</span></div><div class="fl-sub">' + f.shortSelling.note + '</div></div>';
+  h += '</div>';
+  h += '<div style="font-size:13px;color:var(--t2);font-weight:600;margin-bottom:6px">南向資金流入 Top 5</div>';
+  f.southbound.topStocks.forEach(function(s){
+    h += '<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:14px"><span>' + s.name + ' <span style="color:var(--t3);font-size:12px">' + s.code + '</span></span><span style="font-weight:600;color:var(--g)">+' + s.net + '億</span></div>';
+  });
+  document.getElementById("intradayFlow").innerHTML = h;
+})();
+
+// ===== PCR Trend =====
+(function(){
+  var f = D_.intradayFlow;
+  if (!f) return;
+  var h = '<div style="display:flex;align-items:flex-end;gap:8px;height:100px;padding:4px 0">';
+  f.options.pcrTrend.forEach(function(d){
+    var hPx = Math.max(8, d.pcr * 40);
+    var cls = d.pcr < 1 ? 'var(--g)' : 'var(--r)';
+    h += '<div style="flex:1;text-align:center"><div style="font-size:12px;font-weight:600;color:var(--t1)">' + d.pcr.toFixed(2) + '</div><div style="height:' + hPx + 'px;background:' + cls + ';border-radius:3px 3px 0 0;margin:4px 0"></div><div style="font-size:11px;color:var(--t3)">' + d.date + '</div></div>';
+  });
+  h += '</div>';
+  h += '<div style="font-size:12px;color:var(--t2);margin-top:6px">' + f.options.note + '</div>';
+  document.getElementById("pcrTrend").innerHTML = h;
+})();
+
+// ===== Whale Flow =====
+(function(){
+  var f = D_.intradayFlow;
+  if (!f) return;
+  var h = '';
+  f.whale.indicators.forEach(function(i){
+    var cls = i.signal === 'bullish' ? 'g' : i.signal === 'bearish' ? 'r' : 'a';
+    var barW = Math.min(100, i.value);
+    var bc = i.signal === 'bullish' ? 'var(--g)' : i.signal === 'bearish' ? 'var(--r)' : 'var(--a)';
+    h += '<div style="display:flex;align-items:center;padding:5px 0;gap:8px;border-bottom:1px solid var(--border2)">';
+    h += '<div style="width:100px;font-size:14px;flex-shrink:0">' + i.label + '</div>';
+    h += '<div style="flex:1;height:6px;background:var(--border2);border-radius:3px"><div style="height:100%;width:' + barW + '%;background:' + bc + ';border-radius:3px"></div></div>';
+    h += '<div style="width:40px;font-size:14px;font-weight:700;text-align:right;color:' + cls + '">' + i.display + '</div>';
+    h += '</div>';
+  });
+  document.getElementById("whaleFlow").innerHTML = h;
+})();
+
+// ===== Deriv Flow =====
+(function(){
+  var f = D_.intradayFlow;
+  if (!f) return;
+  var h = '';
+  f.derivatives.forEach(function(d){
+    var cls = d.change >= 0 ? 'g' : 'r';
+    var sign = d.change >= 0 ? '+' : '';
+    h += '<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:14px;border-bottom:1px solid var(--border2)">';
+    h += '<span>' + d.label + '</span>';
+    h += '<span><span style="font-weight:600">' + d.value + '</span> <span style="font-size:13px;color:' + cls + '">' + sign + d.change + '</span></span>';
+    h += '</div>';
+  });
+  document.getElementById("derivFlow").innerHTML = h;
+})();
+
+// ===== IX. Summary =====
+(function(){
+  var h='';
+  D_.summary.keyViews.forEach(function(v){ h += '<li><span class="dot">&#9656;</span>'+v+'</li>'; });
+  document.getElementById("summaryList").innerHTML = h;
+})();
+</script>
+</body>
+</html>
